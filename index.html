@@ -101,7 +101,9 @@ p { margin: 0 0 10px; line-height: 1.4; }
 .probe h3 { margin: 0 0 8px; font-size: 1.05rem; }
 
 /* Uhr */
-svg.uhr { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; touch-action: none; user-select: none; }
+svg.uhr { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+svg.uhr text { pointer-events: none; }
+html.zieht, html.zieht * { user-select: none !important; -webkit-user-select: none !important; cursor: grabbing !important; }
 svg.uhr.ziehbar .zeiger { cursor: grab; }
 .anzeige { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-top: 8px; }
 .digital { font-family: ui-monospace, Menlo, monospace; font-weight: 900; font-size: 1.5rem; background: #2b2b3a; color: #fbe6a2; padding: 4px 12px; border-radius: 10px; letter-spacing: .05em; }
@@ -387,9 +389,9 @@ function uhrAktivieren(id) {
     } else u.t = norm(Math.round(w / 360 * 720 / sch) * sch);
     uhrSetzen(id, u.t); if (u.onChange) u.onChange(u.t);
   };
-  svg.addEventListener('pointerdown', (ev) => { const g = ev.target.closest('.zeiger'); zug = g ? g.dataset.z : 'm'; svg.setPointerCapture(ev.pointerId); bewege(ev); });
+  svg.addEventListener('pointerdown', (ev) => { ev.preventDefault(); const g = ev.target.closest('.zeiger'); zug = g ? g.dataset.z : 'm'; document.documentElement.classList.add('zieht'); try { getSelection().removeAllRanges(); } catch { /* egal */ } svg.setPointerCapture(ev.pointerId); bewege(ev); });
   svg.addEventListener('pointermove', (ev) => { if (zug) bewege(ev); });
-  const ende = () => { if (zug) { zug = null; klick(); } };
+  const ende = () => { document.documentElement.classList.remove('zieht'); if (zug) { zug = null; klick(); } };
   svg.addEventListener('pointerup', ende); svg.addEventListener('pointercancel', ende);
 }
 function miniUhr(t) {
