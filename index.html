@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ich lerne, die Uhr zu lesen.</title>
+<meta name="description" content="Uhr lesen lernen wie mit der Holz-Lerntafel: Zeiger stellen, Uhrzeiten erkennen, Kalender einstellen.">
+<meta name="theme-color" content="#f3e2c3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uhr lesen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --holz1: #f6e6c8; --holz2: #efd9b3; --holzrand: #d9bb8a;
+  --tuerkis: #3aa6a0; --tuerkis-dunkel: #2b7f7a;
+  --orange: #ffa62b; --rot: #ef3e36; --gelb: #ffd21f;
+  --text: #2b2b3a; --weiss: #fffdf8;
+  --schrift: "Arial Rounded MT Bold", "Nunito", "Varela Round", "Trebuchet MS", system-ui, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body {
+  font-family: var(--schrift); color: var(--text);
+  background: #6b4e37 radial-gradient(circle at 30% 20%, #7d5c42, #4e3726);
+  min-height: 100vh; padding: 14px 10px 40px;
+}
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+button:focus-visible { outline: 4px solid var(--tuerkis); outline-offset: 3px; }
+
+/* Holztafel */
+.tafel {
+  position: relative; max-width: 980px; margin: 22px auto 0; padding: 22px 18px 20px;
+  border-radius: 30px;
+  background:
+    repeating-linear-gradient(92deg, rgba(160,110,50,.05) 0 3px, transparent 3px 11px),
+    repeating-linear-gradient(88deg, rgba(120,80,30,.04) 0 1px, transparent 1px 23px),
+    linear-gradient(180deg, var(--holz1), var(--holz2));
+  box-shadow: 0 2px 0 #fff8 inset, 0 -3px 0 #c9a46c inset, 0 14px 30px rgba(0,0,0,.35);
+  border: 2px solid var(--holzrand);
+}
+.kordel { position: absolute; top: -26px; width: 54px; height: 34px; border: 6px solid #d62d2d; border-bottom: 0; border-radius: 30px 30px 0 0; }
+.kordel.l { left: 20%; } .kordel.r { right: 20%; }
+h1 { text-align: center; margin: 0 0 12px; font-size: clamp(1.6rem, 5vw, 2.4rem); letter-spacing: .02em; }
+h1 span { display: inline-block; }
+
+/* Kärtchen */
+.kachel {
+  border-radius: 16px; font-weight: 900; color: #2b2b3a;
+  box-shadow: 0 3px 0 rgba(0,0,0,.18), 0 1px 0 #fff8 inset;
+  transition: transform .15s, box-shadow .15s, outline-color .15s;
+  outline: 5px solid transparent; outline-offset: 2px;
+}
+.kachel:active { transform: translateY(2px); }
+.kachel.gewaehlt { outline-color: var(--tuerkis); transform: scale(1.06); box-shadow: 0 0 0 9px #3aa6a033, 0 3px 0 rgba(0,0,0,.18); }
+.kachel.falsch { animation: wackeln .4s; outline-color: var(--rot); }
+@keyframes wackeln { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* Datum */
+.daten { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; margin-bottom: 14px; }
+.daten .kachel { font-size: clamp(.8rem, 2.4vw, 1.35rem); padding: 6px 0; text-align: center; }
+
+/* Hauptbereich */
+.mitte { display: grid; grid-template-columns: 170px 1fr 170px; gap: 14px; align-items: start; }
+.spalte { display: flex; flex-direction: column; gap: 7px; }
+.spalte .kachel { padding: 9px 6px; font-size: 1.05rem; text-align: center; }
+.uhrbox { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+svg.uhr { width: 100%; max-width: 440px; height: auto; touch-action: none; user-select: none; display: block; }
+svg.uhr .zeiger { cursor: grab; }
+svg.uhr.ziehen .zeiger { cursor: grabbing; }
+.anzeige { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; min-height: 44px; }
+.digital { font-family: ui-monospace, Menlo, monospace; font-weight: 900; font-size: 1.5rem; background: #2b2b3a; color: #fbe6a2; padding: 4px 12px; border-radius: 10px; letter-spacing: .05em; }
+.worte { font-size: 1.35rem; font-weight: 900; background: var(--weiss); padding: 4px 14px; border-radius: 12px; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+.klein { font-size: .95rem; opacity: .75; }
+
+/* Unten */
+.unten { display: grid; grid-template-columns: 300px 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+.zeiten { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 6px; }
+.zeiten .kachel { padding: 22px 8px; font-size: 1.25rem; text-align: center; }
+.zeiten .mittelpunkt { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; background: var(--tuerkis); pointer-events: none; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+.zeiten .jzeiger { position: absolute; left: 50%; top: 50%; width: 58px; height: 20px; margin-top: -10px; background: var(--rot); border-radius: 10px; transform-origin: 0 50%; transition: transform .5s cubic-bezier(.4,1.6,.5,1); pointer-events: none; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.zeiten .jknopf { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.3); pointer-events: none; }
+
+.panel { background: var(--weiss); border-radius: 22px; padding: 16px; box-shadow: 0 3px 0 rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 12px; min-height: 230px; }
+.modi { display: flex; flex-wrap: wrap; gap: 8px; }
+.modi button { padding: 9px 14px; border-radius: 14px; font-weight: 900; font-size: 1rem; background: #efe6d6; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.modi button.aktiv { background: var(--tuerkis); color: #fff; }
+.stufen { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .95rem; }
+.stufen button { padding: 5px 10px; border-radius: 10px; font-weight: 900; background: #efe6d6; }
+.stufen button.aktiv { background: var(--orange); color: #fff; }
+.aufgabe { font-size: 1.35rem; font-weight: 900; line-height: 1.3; }
+.aufgabe .ziel { color: var(--rot); }
+.antworten { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.antworten button { padding: 14px 10px; font-size: 1.2rem; font-weight: 900; border-radius: 16px; background: #fff3c4; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.antworten button.richtig { background: #b7f0a1; }
+.antworten button.falsch { background: #ffc2bd; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 10px; }
+.knopf { padding: 12px 18px; border-radius: 16px; font-weight: 900; font-size: 1.1rem; background: var(--tuerkis); color: #fff; box-shadow: 0 3px 0 var(--tuerkis-dunkel); }
+.knopf.zweit { background: #efe6d6; color: var(--text); box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.knopf:active { transform: translateY(2px); box-shadow: none; }
+.rueck { font-size: 1.15rem; font-weight: 900; min-height: 1.6em; }
+.rueck.gut { color: #2f8f2f; } .rueck.schlecht { color: #c62828; }
+.sterne { margin-left: auto; font-weight: 900; font-size: 1.1rem; background: #fff3c4; padding: 4px 12px; border-radius: 99px; white-space: nowrap; }
+.kopfzeile { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hinweis { font-size: .95rem; opacity: .8; }
+
+/* Faultier */
+.maskottchen { display: flex; align-items: flex-start; gap: 6px; }
+.faultier { width: 190px; height: auto; flex: none; mix-blend-mode: multiply; transform-origin: 50% 15%; animation: schaukeln 4s ease-in-out infinite; }
+.faultier.freut { animation: huepfen .6s ease-in-out 3; }
+.faultier.traurig { animation: wackeln .5s 2; }
+@keyframes schaukeln { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes huepfen { 50% { transform: translateY(-10px) rotate(-6deg); } }
+.blase { position: relative; background: #fff3c4; border-radius: 18px; padding: 10px 14px; font-weight: 900; font-size: 1.05rem; line-height: 1.35; margin-top: 30px; box-shadow: 0 2px 0 rgba(0,0,0,.1); min-height: 2.6em; }
+.blase::before { content: ""; position: absolute; left: -12px; top: 16px; border: 8px solid transparent; border-right: 12px solid #fff3c4; border-left: 0; }
+
+/* Mini-Uhren und Tageskarten */
+.tagesspiel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tagesspiel h3 { margin: 0 0 4px; font-size: 1rem; }
+.karten, .miniuhren { display: grid; gap: 8px; }
+.karte { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #fff3c4; font-weight: 900; font-size: 1.1rem; text-align: left; box-shadow: 0 3px 0 rgba(0,0,0,.15); outline: 4px solid transparent; }
+.karte .emoji { font-size: 1.8rem; }
+.karte.gewaehlt { outline-color: var(--tuerkis); }
+.karte.fertig, .mini.fertig { opacity: .55; background: #b7f0a1; pointer-events: none; }
+.karte.falsch, .mini.falsch { animation: wackeln .4s; background: #ffc2bd; }
+.mini { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 16px; background: #efe6d6; box-shadow: 0 3px 0 rgba(0,0,0,.15); font-weight: 900; }
+.mini svg { width: 64px; height: 64px; flex: none; }
+.mini .zuord { font-size: 1.5rem; }
+.schalter { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; font-weight: 900; background: #efe6d6; padding: 5px 10px; border-radius: 99px; }
+
+/* Blumen-Konfetti */
+.blume { position: fixed; pointer-events: none; font-size: 30px; animation: fliegen 1.4s ease-out forwards; z-index: 50; }
+@keyframes fliegen { to { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; } }
+
+footer { text-align: center; color: #f6e6c8cc; font-size: .85rem; margin-top: 18px; }
+
+@media (max-width: 760px) {
+  .daten { grid-template-columns: repeat(8, 1fr); }
+  .mitte { grid-template-columns: 1fr; }
+  .spalte { flex-direction: row; overflow-x: auto; padding: 8px 4px; scrollbar-width: none; }
+  .spalte::-webkit-scrollbar { display: none; }
+  .spalte .kachel { flex: none; padding: 8px 12px; font-size: .95rem; }
+  #wochentage { order: 2; } #monate { order: 3; } .uhrbox { order: 1; }
+  .unten { grid-template-columns: 1fr; }
+  .zeiten { max-width: 340px; margin: 0 auto; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* Passwortschutz */
+.sperre { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: #6b4e37 radial-gradient(circle at 30% 20%, #7d5c42, #4e3726); }
+.sperre[hidden] { display: none; }
+.sperre form { background: linear-gradient(180deg, var(--holz1), var(--holz2)); border: 2px solid var(--holzrand); border-radius: 26px; padding: 26px 22px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.sperre img { width: 200px; mix-blend-mode: multiply; }
+.sperre h2 { margin: 6px 0 12px; font-size: 1.4rem; }
+.sperre input { font: inherit; font-size: 1.2rem; width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--holzrand); margin: 8px 0 12px; text-align: center; }
+.sperre .fehler { color: #c62828; font-weight: 900; min-height: 1.4em; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="sperre" id="sperre">
+  <form id="sperreForm" autocomplete="off">
+    <img src="faultier.png" alt="Faultier Flo">
+    <h2>Ich lerne, die Uhr zu lesen.</h2>
+    <label for="passwort" class="hinweis">Bitte gib das Passwort ein:</label>
+    <input type="password" id="passwort" autocomplete="current-password" required>
+    <button class="knopf" type="submit" style="width:100%">Los geht's</button>
+    <p class="fehler" id="sperreFehler" aria-live="polite"></p>
+  </form>
+</div>
+<div class="tafel">
+  <div class="kordel l"></div><div class="kordel r"></div>
+  <h1 id="titel">Ich lerne, die Uhr zu lesen.</h1>
+
+  <div class="daten" id="daten" aria-label="Datum"></div>
+
+  <div class="mitte">
+    <div class="spalte" id="wochentage" aria-label="Wochentag"></div>
+    <div class="uhrbox">
+      <svg class="uhr" id="uhr" viewBox="0 0 400 400" role="img" aria-label="Uhr"></svg>
+      <div class="anzeige" id="anzeige"></div>
+    </div>
+    <div class="spalte" id="monate" aria-label="Monat"></div>
+  </div>
+
+  <div class="unten">
+    <div class="zeiten" id="zeiten" aria-label="Jahreszeit"></div>
+    <div class="panel">
+      <div class="maskottchen">
+        <img class="faultier" id="faultier" src="faultier.png" alt="Faultier Flo hängt am Ast">
+        <div class="blase" id="blase" aria-live="polite">Hallo! Ich bin Flo, das Faultier. Ich habe alle Zeit der Welt – lass uns die Uhr lernen!</div>
+      </div>
+      <div class="kopfzeile">
+        <div class="modi" id="modi"></div>
+        <span class="sterne" id="sterne">⭐ 0</span>
+      </div>
+      <label class="schalter"><input type="checkbox" id="autovorlesen"> 🔊 Aufgaben automatisch vorlesen</label>
+      <div class="stufen" id="stufen"></div>
+      <div id="bereich"></div>
+    </div>
+  </div>
+</div>
+<footer>Zum Lernen mit der Uhr · Zeiger einfach mit dem Finger drehen</footer>
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const FARBEN = ['#ffd21f', '#ffb347', '#ff8a3d', '#f4877e', '#f4a7c6', '#93a9ea', '#2e74d6', '#a9cf86', '#ffe14d', '#ffc53d', '#ff9f5a', '#ff8fa0', '#ee9cc0', '#8ea2e6', '#2c6fd0', '#b9d993'];
+const WOCHENTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const WT_FARBEN = ['#ffe14d', '#ffb347', '#ff8a3d', '#f4877e', '#f4a7c6', '#4f7fe0', '#a9cf86'];
+const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const MO_FARBEN = ['#2e74d6', '#2e74d6', '#a9cf86', '#a9cf86', '#a9cf86', '#ffd21f', '#ffd21f', '#ffd21f', '#f4877e', '#f4877e', '#f4877e', '#2e74d6'];
+const JAHRESZEITEN = [['Frühling', '#a9cf86', -135], ['Sommer', '#ffd21f', -45], ['Winter', '#2e74d6', 135], ['Herbst', '#f4877e', 45]];
+const ZAHLWORT = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn', 'zwanzig', 'einundzwanzig', 'zweiundzwanzig', 'dreiundzwanzig', 'vierundzwanzig', 'fünfundzwanzig', 'sechsundzwanzig', 'siebenundzwanzig', 'achtundzwanzig', 'neunundzwanzig'];
+const STUFEN = [
+  { name: 'Volle Stunden', schritt: 60 },
+  { name: 'Halbe Stunden', schritt: 30 },
+  { name: 'Viertelstunden', schritt: 15 },
+  { name: '5 Minuten', schritt: 5 },
+  { name: 'Jede Minute', schritt: 1 },
+];
+
+// ---------- Zustand ----------
+const S = { zeit: 9 * 60 + 15, modus: 'spielen', stufe: 1, sterne: 0, aufgabe: null, ziehbar: true, tag: 0, wt: 0, monat: 0, jz: 0, kalenderTest: false };
+try { const g = JSON.parse(localStorage.getItem('uhrlesen') || '{}'); S.sterne = g.sterne || 0; S.stufe = g.stufe ?? 1; } catch { /* ohne Speicher */ }
+const sichern = () => { try { localStorage.setItem('uhrlesen', JSON.stringify({ sterne: S.sterne, stufe: S.stufe })); } catch { /* privat */ } };
+
+// ---------- Uhrzeit in Worten ----------
+const stundeWort = (h, voll) => { h = ((h % 12) + 12) % 12 || 12; return voll && h === 1 ? 'ein' : ZAHLWORT[h]; };
+function inWorten(t) {
+  const h = Math.floor(t / 60) % 12, m = t % 60, n = h + 1;
+  const fest = { 0: `${stundeWort(h, true)} Uhr`, 5: `fünf nach ${stundeWort(h)}`, 10: `zehn nach ${stundeWort(h)}`, 15: `Viertel nach ${stundeWort(h)}`,
+    20: `zwanzig nach ${stundeWort(h)}`, 25: `fünf vor halb ${stundeWort(n)}`, 30: `halb ${stundeWort(n)}`, 35: `fünf nach halb ${stundeWort(n)}`,
+    40: `zwanzig vor ${stundeWort(n)}`, 45: `Viertel vor ${stundeWort(n)}`, 50: `zehn vor ${stundeWort(n)}`, 55: `fünf vor ${stundeWort(n)}` };
+  if (fest[m]) return fest[m];
+  if (m < 30) return `${m === 1 ? 'eine Minute' : ZAHLWORT[m] + ' Minuten'} nach ${stundeWort(h)}`;
+  const r = 60 - m;
+  return `${r === 1 ? 'eine Minute' : ZAHLWORT[r] + ' Minuten'} vor ${stundeWort(n)}`;
+}
+const zwei = (n) => String(n).padStart(2, '0');
+function digital(t) { const h = Math.floor(t / 60) % 12 || 12, m = t % 60; return [`${h}:${zwei(m)}`, `${(h % 12) + 12}:${zwei(m)}`]; }
+
+// ---------- Uhr zeichnen ----------
+const NS = 'http://www.w3.org/2000/svg';
+function baueUhr() {
+  const svg = $('#uhr'); const C = 200;
+  let s = `<defs><filter id="schatten" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-opacity=".25"/></filter></defs>
+    <circle cx="${C}" cy="${C}" r="192" fill="#ffa62b"/>
+    <circle cx="${C}" cy="${C}" r="192" fill="none" stroke="#f08f12" stroke-width="3"/>
+    <circle cx="${C}" cy="${C}" r="128" fill="#fffdf8"/>`;
+  for (let i = 0; i < 60; i++) {
+    const w = i * 6 * Math.PI / 180, lang = i % 5 === 0;
+    const r1 = lang ? 117 : 122, r2 = 127;
+    s += `<line x1="${C + r1 * Math.sin(w)}" y1="${C - r1 * Math.cos(w)}" x2="${C + r2 * Math.sin(w)}" y2="${C - r2 * Math.cos(w)}" stroke="#2b2b3a" stroke-width="${lang ? 2.4 : 1}" stroke-linecap="round"/>`;
+  }
+  for (let i = 1; i <= 12; i++) {
+    const w = i * 30 * Math.PI / 180;
+    s += `<text x="${C + 157 * Math.sin(w)}" y="${C - 157 * Math.cos(w) + 15}" text-anchor="middle" font-size="42" font-weight="900" fill="#2b2b3a" font-family="Arial Rounded MT Bold, Arial, sans-serif">${i}</text>`;
+    const w2 = (i * 30 + 13) * Math.PI / 180;
+    s += `<text x="${C + 181 * Math.sin(w2)}" y="${C - 181 * Math.cos(w2) + 6}" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="Arial Rounded MT Bold, Arial, sans-serif">${i + 12}</text>`;
+    s += `<text x="${C + 104 * Math.sin(w)}" y="${C - 104 * Math.cos(w) + 5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2b3a" font-family="Arial, sans-serif">${zwei(i * 5)}</text>`;
+  }
+  // Blumen
+  const blume = (x, y, r, f) => { let p = ''; for (let k = 0; k < 6; k++) p += `<ellipse cx="${x}" cy="${y - r}" rx="${r * .42}" ry="${r * .75}" fill="${f}" transform="rotate(${k * 60} ${x} ${y})"/>`; return p + `<circle cx="${x}" cy="${y}" r="${r * .35}" fill="${f}"/>`; };
+  s += blume(232, 262, 14, '#f4877e') + blume(262, 244, 10, '#ff8a3d') + blume(250, 222, 7, '#ffd21f') + blume(150, 140, 8, '#a9cf86');
+  // Zeiger
+  s += `<g id="stdZeiger" class="zeiger" data-z="h" filter="url(#schatten)"><path d="M -12 10 L -12 -50 Q -12 -58 -4 -64 L 0 -72 L 4 -64 Q 12 -58 12 -50 L 12 10 Q 12 20 0 20 Q -12 20 -12 10 Z" fill="#ffd21f" stroke="#e0b400" stroke-width="2" transform="translate(${C} ${C})"/></g>
+    <g id="minZeiger" class="zeiger" data-z="m" filter="url(#schatten)"><path d="M -10 14 L -10 -86 Q -10 -96 -3 -104 L 0 -112 L 3 -104 Q 10 -96 10 -86 L 10 14 Q 10 24 0 24 Q -10 24 -10 14 Z" fill="#ef3e36" stroke="#c42b25" stroke-width="2" transform="translate(${C} ${C})"/></g>
+    <circle cx="${C}" cy="${C}" r="15" fill="#fff" stroke="#d0d0d0" stroke-width="2" filter="url(#schatten)"/>
+    <circle cx="${C - 4}" cy="${C - 4}" r="5" fill="#ffffffcc"/>`;
+  svg.innerHTML = s;
+  // breitere Griffflächen
+  ['stdZeiger', 'minZeiger'].forEach(id => {
+    const g = document.getElementById(id), lang = id === 'minZeiger' ? 118 : 78;
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', C - 22); r.setAttribute('y', C - lang); r.setAttribute('width', 44); r.setAttribute('height', lang); r.setAttribute('fill', 'transparent');
+    g.appendChild(r);
+  });
+}
+function zeichneZeiger() {
+  const t = S.zeit, m = t % 60, h = (t / 60) % 12;
+  $('#minZeiger').setAttribute('transform', `rotate(${m * 6} 200 200)`);
+  $('#stdZeiger').setAttribute('transform', `rotate(${h * 30} 200 200)`);
+  zeigeAnzeige();
+}
+function zeigeAnzeige() {
+  const el = $('#anzeige');
+  if (verdeckt()) { el.innerHTML = ''; return; }
+  const [d12, d24] = digital(S.zeit);
+  el.innerHTML = `<span class="worte">${inWorten(S.zeit)}</span><span class="digital">${d12}</span><span class="klein">oder ${d24} Uhr</span>`;
+}
+
+// ---------- Ziehen ----------
+function winkel(ev) {
+  const svg = $('#uhr'), p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
+  const q = p.matrixTransform(svg.getScreenCTM().inverse());
+  return (Math.atan2(q.x - 200, -(q.y - 200)) * 180 / Math.PI + 360) % 360;
+}
+function ziehSchritt() { return S.modus === 'stellen' ? Math.min(STUFEN[S.stufe].schritt, 5) : (S.stufe === 4 ? 1 : 5); }
+let zug = null;
+$('#uhr').addEventListener('pointerdown', (ev) => {
+  if (!S.ziehbar) return;
+  const g = ev.target.closest('.zeiger');
+  zug = { art: g ? g.dataset.z : 'm' };
+  $('#uhr').classList.add('ziehen');
+  $('#uhr').setPointerCapture(ev.pointerId);
+  bewege(ev);
+});
+$('#uhr').addEventListener('pointermove', (ev) => { if (zug) bewege(ev); });
+const ende = () => { if (!zug) return; zug = null; $('#uhr').classList.remove('ziehen'); klick(); };
+$('#uhr').addEventListener('pointerup', ende);
+$('#uhr').addEventListener('pointercancel', ende);
+function bewege(ev) {
+  const w = winkel(ev), schritt = ziehSchritt();
+  if (zug.art === 'm') {
+    let m = Math.round(w / 6 / schritt) * schritt % 60;
+    const alt = S.zeit % 60; let h = Math.floor(S.zeit / 60);
+    if (alt > 45 && m < 15) h++; else if (alt < 15 && m > 45) h--;
+    S.zeit = (((h * 60 + m) % 720) + 720) % 720;
+  } else {
+    const t = Math.round(w / 360 * 720 / schritt) * schritt % 720;
+    S.zeit = t;
+  }
+  zeichneZeiger();
+}
+
+// ---------- Ton & Sprache ----------
+let ac;
+function ton(freqs, dauer = .12, typ = 'sine') {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    let t = ac.currentTime;
+    freqs.forEach(f => { const o = ac.createOscillator(), g = ac.createGain(); o.type = typ; o.frequency.value = f; g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + dauer * 1.8); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dauer * 2); t += dauer; });
+  } catch { /* ohne Ton */ }
+}
+const klick = () => ton([880], .04, 'triangle');
+const jubel = () => ton([523, 659, 784, 1047], .1);
+const ups = () => ton([220, 180], .14, 'square');
+function sprich(text) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = .9; speechSynthesis.speak(u); } catch { /* ohne Sprache */ }
+}
+function blumen() {
+  const zeichen = ['✿', '❀', '✾', '❁'];
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('div'); b.className = 'blume'; b.textContent = zeichen[i % 4];
+    b.style.color = FARBEN[(i * 3) % FARBEN.length];
+    b.style.left = (window.innerWidth / 2) + 'px'; b.style.top = (window.innerHeight / 2) + 'px';
+    b.style.setProperty('--dx', (Math.random() * 600 - 300) + 'px'); b.style.setProperty('--dy', (Math.random() * 500 - 300) + 'px');
+    document.body.appendChild(b); setTimeout(() => b.remove(), 1500);
+  }
+}
+function stern() { S.sterne++; sichern(); $('#sterne').textContent = `⭐ ${S.sterne}`; if (S.sterne % 5 === 0) blumen(); }
+
+// ---------- Kalender-Tafel ----------
+function baueKalender() {
+  $('#daten').innerHTML = Array.from({ length: 31 }, (_, i) => `<button class="kachel" data-tag="${i + 1}" style="background:${FARBEN[i % 16]}">${i + 1}</button>`).join('');
+  $('#wochentage').innerHTML = WOCHENTAGE.map((w, i) => `<button class="kachel" data-wt="${i}" style="background:${WT_FARBEN[i]}">${w}</button>`).join('');
+  $('#monate').innerHTML = MONATE.map((m, i) => `<button class="kachel" data-mo="${i}" style="background:${MO_FARBEN[i]};color:${[0, 1, 11].includes(i) ? '#fff' : '#2b2b3a'}">${m}</button>`).join('');
+  $('#zeiten').innerHTML = JAHRESZEITEN.map(([n, f], i) => `<button class="kachel" data-jz="${i}" style="background:${f};color:${n === 'Winter' ? '#fff' : '#2b2b3a'}">${n}</button>`).join('') + '<div class="mittelpunkt"></div><div class="jzeiger" id="jzeiger"></div><div class="jknopf"></div>';
+  document.querySelectorAll('[data-tag]').forEach(b => b.onclick = () => { S.tag = +b.dataset.tag; klick(); kalender(); });
+  document.querySelectorAll('[data-wt]').forEach(b => b.onclick = () => { S.wt = +b.dataset.wt; klick(); kalender(); });
+  document.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { S.monat = +b.dataset.mo; klick(); kalender(); });
+  document.querySelectorAll('[data-jz]').forEach(b => b.onclick = () => { S.jz = +b.dataset.jz; klick(); kalender(); });
+}
+function kalender() {
+  const markiere = (sel, attr, wert) => document.querySelectorAll(sel).forEach(b => { b.classList.toggle('gewaehlt', +b.dataset[attr] === wert); b.classList.remove('falsch'); });
+  markiere('[data-tag]', 'tag', S.tag); markiere('[data-wt]', 'wt', S.wt); markiere('[data-mo]', 'mo', S.monat); markiere('[data-jz]', 'jz', S.jz);
+  $('#jzeiger').style.transform = `rotate(${JAHRESZEITEN[S.jz][2]}deg)`;
+}
+function heute() {
+  const d = new Date();
+  const jz = jahreszeiten(d);
+  return { tag: d.getDate(), wt: (d.getDay() + 6) % 7, monat: d.getMonth(), jz: jz[0], jzErlaubt: jz };
+}
+// meteorologisch (1. März, 1. Juni …) und astronomisch (ca. 20. März, 21. Juni …) – beides gilt als richtig
+function jahreszeiten(d) {
+  const m = d.getMonth(), t = d.getDate();
+  const meteo = m >= 2 && m <= 4 ? 0 : m >= 5 && m <= 7 ? 1 : m >= 8 && m <= 10 ? 3 : 2;
+  const grenze = [[2, 20, 0], [5, 21, 1], [8, 23, 3], [11, 21, 2]];
+  let astro = 2;
+  grenze.forEach(([mm, tt, j]) => { if (m > mm || (m === mm && t >= tt)) astro = j; });
+  return [...new Set([meteo, astro])];
+}
+const heuteSatz = (h) => `Heute ist ${WOCHENTAGE[h.wt]}, der ${h.tag}. ${MONATE[h.monat]}. Es ist ${JAHRESZEITEN[h.jz][0]}.`;
+
+// ---------- Faultier Flo ----------
+function flo(text, stimmung = '', sprechen = false) {
+  $('#blase').textContent = text;
+  const f = $('#faultier'); f.classList.remove('freut', 'traurig'); void f.getBoundingClientRect();
+  if (stimmung) f.classList.add(stimmung);
+  const mund = document.getElementById('mund');
+  if (mund) mund.setAttribute('d', stimmung === 'traurig' ? 'M72 76 q6 -4 12 0' : stimmung === 'freut' ? 'M70 71 q8 9 16 0' : 'M72 73 q6 5 12 0');
+  if (sprechen || $('#autovorlesen').checked) sprich(text);
+}
+const LOB = ['Super!', 'Toll gemacht!', 'Klasse!', 'Richtig!', 'Prima!', 'Du bist ja schneller als ich!'];
+const MUT = ['Fast! Versuch es nochmal.', 'Kein Problem, ich bin auch langsam.', 'Schau noch einmal genau hin.'];
+const zufall = (a) => a[Math.floor(Math.random() * a.length)];
+
+// ---------- Modi ----------
+const MODI = [
+  ['spielen', '🖐️ Ausprobieren'],
+  ['lesen', '👀 Uhr lesen'], ['stellen', '🎯 Uhr stellen'], ['spanne', '⏳ Wie lange noch?'], ['wahr', '✅❌ Richtig oder falsch?'],
+  ['memory', '🃏 Uhren-Memory'], ['rennen', '🏁 Zeitrennen'], ['tag', '🌞 Tagesablauf'],
+  ['kalender', '📅 Kalender'],
+];
+function zeigeModi() {
+  const gruppe = (titel, ids) => `<span class="hinweis" style="width:100%;margin-top:2px">${titel}</span>` + MODI.filter(([m]) => ids.includes(m)).map(([m, t]) => `<button data-m="${m}" class="${m === S.modus ? 'aktiv' : ''}">${t}</button>`).join('');
+  $('#modi').innerHTML = gruppe('Üben', ['spielen', 'kalender']) + gruppe('Quiz', ['lesen', 'stellen', 'spanne', 'wahr']) + gruppe('Spiele', ['memory', 'rennen', 'tag']);
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.modus = b.dataset.m; klick(); start(); });
+  const mitStufe = ['lesen', 'stellen', 'spanne', 'wahr', 'memory', 'rennen'].includes(S.modus);
+  $('#stufen').innerHTML = mitStufe ? '<span>Stufe:</span>' + STUFEN.map((s, i) => `<button data-s="${i}" class="${i === S.stufe ? 'aktiv' : ''}">${s.name}</button>`).join('') : '';
+  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.stufe = +b.dataset.s; sichern(); klick(); start(); });
+}
+function start() {
+  zeigeModi();
+  S.ziehbar = ['spielen', 'stellen'].includes(S.modus);
+  clearInterval(S.uhrTimer);
+  const ber = $('#bereich');
+  S.aufgabe = null;
+  if (S.modus === 'spielen') {
+    ber.innerHTML = `<div class="knoepfe"><button class="knopf" id="vorlesen">🔊 Vorlesen</button><button class="knopf zweit" id="jetzt">🕒 Wie spät ist es jetzt?</button></div>`;
+    $('#vorlesen').onclick = () => sprich(`Es ist ${inWorten(S.zeit)}.`);
+    $('#jetzt').onclick = () => { const d = new Date(); S.zeit = (d.getHours() % 12) * 60 + d.getMinutes(); zeichneZeiger(); sprich(`Jetzt ist es ${inWorten(S.zeit)}.`); };
+    flo('Dreh die Zeiger mit dem Finger! Der rote lange Zeiger zeigt die Minuten, der gelbe kurze die Stunden.');
+  } else if (S.modus === 'lesen') neueLeseAufgabe();
+  else if (S.modus === 'stellen') neueStellAufgabe();
+  else if (S.modus === 'spanne') neueSpanne();
+  else if (S.modus === 'wahr') neueWahrAufgabe();
+  else if (S.modus === 'memory') memory();
+  else if (S.modus === 'rennen') rennenStart();
+  else if (S.modus === 'tag') tagesablauf();
+  else kalenderModus();
+  zeichneZeiger();
+}
+const verdeckt = () => ['lesen', 'wahr', 'spanne', 'rennen'].includes(S.modus) || (S.modus === 'stellen' && S.aufgabe && !S.aufgabe.fertig);
+
+function zufallsZeit(stufe = S.stufe) {
+  const schritt = STUFEN[stufe].schritt;
+  const h = Math.floor(Math.random() * 12), m = Math.floor(Math.random() * (60 / schritt)) * schritt;
+  return h * 60 + m;
+}
+const norm = (x) => ((x % 720) + 720) % 720;
+function ablenker(t, anzahl = 2) {
+  const schritt = STUFEN[S.stufe].schritt, h = Math.floor(t / 60), m = t % 60;
+  const kand = [t + 60, t - 60, t + schritt, t - schritt, t + 30, t - 30, t + 120];
+  if (m % 5 === 0) kand.push(((m / 5) % 12) * 60 + (h % 12) * 5); // Zeiger verwechselt
+  if (m === 30) kand.unshift(t + 60, t - 60); // „halb“-Falle
+  const ok = [...new Set(kand.map(norm))].filter(x => x !== t && (x % 60) % schritt === 0);
+  return ok.sort(() => Math.random() - .5).slice(0, anzahl);
+}
+function antwortKnoepfe(opts, mitDigital) {
+  return `<div class="antworten">${opts.map(o => `<button data-t="${o}">${inWorten(o)}${mitDigital ? `<br><span class="klein">${digital(o)[0]}</span>` : ''}</button>`).join('')}</div>`;
+}
+function weiterKnopf(text, fn) {
+  $('#bereich').insertAdjacentHTML('beforeend', `<div class="knoepfe"><button class="knopf" id="weiter">${text} ➜</button></div>`);
+  $('#weiter').onclick = () => { klick(); fn(); };
+  $('#weiter').focus();
+}
+
+// --- Quiz: Uhr lesen ---
+function neueLeseAufgabe() {
+  const t = zufallsZeit(); S.zeit = t; S.aufgabe = { t, versuche: 0 };
+  const opts = [t, ...ablenker(t)].sort(() => Math.random() - .5);
+  $('#bereich').innerHTML = antwortKnoepfe(opts, S.stufe >= 3);
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => auswahl(b, +b.dataset.t, t, neueLeseAufgabe, `Es ist ${inWorten(t)}.`));
+  flo('Wie spät ist es auf der Uhr?');
+  zeichneZeiger();
+}
+function auswahl(b, wahl, richtig, naechste, loesung) {
+  const a = S.aufgabe; if (a.fertig) return;
+  if (wahl === richtig) {
+    a.fertig = true; b.classList.add('richtig'); jubel(); if (a.versuche === 0) stern();
+    flo(`${zufall(LOB)} ${loesung}`, 'freut', true);
+    weiterKnopf('Nächste Aufgabe', naechste);
+  } else {
+    a.versuche++; b.classList.add('falsch'); b.disabled = true; ups();
+    const tipp = (wahl % 60) !== (richtig % 60) ? 'Schau auf den roten langen Zeiger – er zeigt die Minuten.' : 'Schau auf den gelben kurzen Zeiger – er zeigt die Stunde.';
+    flo(`${zufall(MUT)} ${tipp}`, 'traurig');
+  }
+}
+
+// --- Quiz: Uhr stellen ---
+function neueStellAufgabe() {
+  const t = zufallsZeit(); S.aufgabe = { t, versuche: 0 };
+  let start; do { start = zufallsZeit(Math.min(S.stufe, 3)); } while (start === t);
+  S.zeit = start;
+  const zielText = S.stufe >= 3 ? `${inWorten(t)} (${digital(t)[0]})` : inWorten(t);
+  $('#bereich').innerHTML = `<p class="aufgabe">Stelle ein: <span class="ziel">${zielText}</span></p>
+    <div class="knoepfe"><button class="knopf" id="fertig">✔ Fertig!</button><button class="knopf zweit" id="anhoeren">🔊 Anhören</button></div>`;
+  $('#fertig').onclick = pruefeStellen;
+  $('#anhoeren').onclick = () => sprich(`Stelle die Uhr auf ${inWorten(t)}.`);
+  flo(`Kannst du die Uhr auf ${inWorten(t)} stellen?`);
+  zeichneZeiger();
+}
+function pruefeStellen() {
+  const a = S.aufgabe; if (a.fertig) return;
+  if (S.zeit === a.t) {
+    a.fertig = true; jubel(); if (a.versuche === 0) stern();
+    flo(`${zufall(LOB)} Das ist ${inWorten(a.t)}.`, 'freut', true); zeichneZeiger();
+    $('#fertig').remove(); weiterKnopf('Nächste Aufgabe', neueStellAufgabe);
+  } else {
+    a.versuche++; ups();
+    const tipp = S.zeit % 60 === a.t % 60 ? 'Der rote Minutenzeiger stimmt! Jetzt noch der gelbe Stundenzeiger.' : 'Prüfe zuerst den roten langen Zeiger für die Minuten.';
+    flo(`Fast! ${tipp}`, 'traurig');
+  }
+}
+
+// --- Quiz: Wie lange noch? ---
+const SPANNEN = [[60, 'einer Stunde'], [120, 'zwei Stunden'], [180, 'drei Stunden'], [30, 'einer halben Stunde'], [15, 'einer Viertelstunde'], [45, 'einer Dreiviertelstunde'], [90, 'anderthalb Stunden'], [5, 'fünf Minuten'], [10, 'zehn Minuten'], [20, 'zwanzig Minuten'], [25, 'fünfundzwanzig Minuten']];
+function neueSpanne() {
+  const erlaubt = SPANNEN.filter(([d]) => d % STUFEN[S.stufe].schritt === 0 || (S.stufe === 0 && d % 60 === 0));
+  const [d, wort] = zufall(erlaubt.length ? erlaubt : SPANNEN.slice(0, 3));
+  const t = zufallsZeit(), vor = S.stufe >= 2 && Math.random() < .35;
+  const ziel = norm(vor ? t - d : t + d);
+  S.zeit = t; S.aufgabe = { t: ziel, versuche: 0 };
+  const opts = [ziel, ...ablenker(ziel).filter(x => x !== t)].slice(0, 3).sort(() => Math.random() - .5);
+  const frage = vor ? `Wie spät war es vor ${wort}?` : `Wie spät ist es in ${wort}?`;
+  $('#bereich').innerHTML = `<p class="aufgabe">Auf der Uhr ist es <span class="ziel">${inWorten(t)}</span>.<br>${frage}</p>` + antwortKnoepfe(opts, S.stufe >= 3);
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => auswahl(b, +b.dataset.t, ziel, neueSpanne, `${vor ? 'Vorher war es' : 'Dann ist es'} ${inWorten(ziel)}.`));
+  flo(`Es ist ${inWorten(t)}. ${frage} Tipp: Dreh den roten Zeiger im Kopf weiter.`);
+  zeichneZeiger();
+}
+
+// --- Quiz: Richtig oder falsch? ---
+function neueWahrAufgabe() {
+  const t = zufallsZeit(); S.zeit = t;
+  const stimmt = Math.random() < .5, gezeigt = stimmt ? t : ablenker(t, 1)[0];
+  S.aufgabe = { t, versuche: 0 };
+  $('#bereich').innerHTML = `<p class="aufgabe">Flo sagt: „Es ist <span class="ziel">${inWorten(gezeigt)}</span>.“<br>Stimmt das?</p>
+    <div class="antworten"><button data-w="1">✅ Richtig</button><button data-w="0">❌ Falsch</button></div>`;
+  document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+    const a = S.aufgabe; if (a.fertig) return;
+    if ((b.dataset.w === '1') === stimmt) {
+      a.fertig = true; b.classList.add('richtig'); jubel(); if (a.versuche === 0) stern();
+      flo(`${zufall(LOB)} ${stimmt ? 'Es stimmt' : 'Ich habe geflunkert'} – es ist ${inWorten(t)}.`, 'freut', true);
+      weiterKnopf('Nächste Uhr', neueWahrAufgabe);
+    } else { a.versuche++; b.classList.add('falsch'); b.disabled = true; ups(); flo(`Hm, schau noch einmal genau auf beide Zeiger.`, 'traurig'); }
+  });
+  flo(`Ich glaube, es ist ${inWorten(gezeigt)}. Stimmt das?`);
+  zeichneZeiger();
+}
+
+// --- Mini-Uhr für Spiele ---
+function miniUhr(t) {
+  const m = t % 60, h = (t / 60) % 12;
+  let s = '<circle cx="50" cy="50" r="48" fill="#ffa62b"/><circle cx="50" cy="50" r="36" fill="#fffdf8"/>';
+  for (let i = 1; i <= 12; i++) { const w = i * Math.PI / 6; s += `<text x="${50 + 42 * Math.sin(w)}" y="${50 - 42 * Math.cos(w) + 3.5}" text-anchor="middle" font-size="10" font-weight="900" fill="#2b2b3a">${i}</text>`; }
+  s += `<line x1="50" y1="50" x2="${50 + 22 * Math.sin(h * Math.PI / 6)}" y2="${50 - 22 * Math.cos(h * Math.PI / 6)}" stroke="#ffd21f" stroke-width="7" stroke-linecap="round"/>`;
+  s += `<line x1="50" y1="50" x2="${50 + 32 * Math.sin(m * Math.PI / 30)}" y2="${50 - 32 * Math.cos(m * Math.PI / 30)}" stroke="#ef3e36" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="4.5" fill="#fff" stroke="#ccc"/>`;
+  return `<svg viewBox="0 0 100 100" aria-label="${inWorten(t)}">${s}</svg>`;
+}
+
+// --- Spiel: Uhren-Memory ---
+function memory() {
+  const zeiten = new Set(); while (zeiten.size < 6) zeiten.add(zufallsZeit(Math.min(S.stufe, 3)));
+  const karten = [...zeiten].flatMap(t => [{ t, art: 'uhr' }, { t, art: 'wort' }]).sort(() => Math.random() - .5);
+  let offen = [], paare = 0, zuege = 0, sperre = false;
+  $('#bereich').innerHTML = `<p class="aufgabe">Finde die Paare: Uhr und Uhrzeit!</p>
+    <div class="antworten" id="memo" style="grid-template-columns:repeat(4,1fr)">${karten.map((k, i) => `<button data-i="${i}" style="min-height:92px;background:#3aa6a0;color:#fff;font-size:1.6rem">?</button>`).join('')}</div>
+    <p class="hinweis" id="zuege">Züge: 0</p>`;
+  const zeige = (b, k) => { b.style.background = '#fff3c4'; b.style.color = '#2b2b3a'; b.style.fontSize = '1rem'; b.innerHTML = k.art === 'uhr' ? miniUhr(k.t).replace('<svg', '<svg style="width:70px;height:70px"') : inWorten(k.t); };
+  const verdecke = (b) => { b.style.background = '#3aa6a0'; b.style.color = '#fff'; b.style.fontSize = '1.6rem'; b.textContent = '?'; };
+  document.querySelectorAll('#memo [data-i]').forEach(b => b.onclick = () => {
+    if (sperre || b.disabled || offen.includes(b)) return;
+    const k = karten[+b.dataset.i]; zeige(b, k); klick(); offen.push(b);
+    if (offen.length < 2) return;
+    zuege++; $('#zuege').textContent = `Züge: ${zuege}`;
+    const [a1, a2] = offen.map(x => karten[+x.dataset.i]);
+    if (a1.t === a2.t && a1.art !== a2.art) {
+      offen.forEach(x => { x.disabled = true; x.style.background = '#b7f0a1'; }); offen = []; paare++; jubel();
+      flo(`${zufall(LOB)} Das ist ${inWorten(a1.t)}.`, 'freut');
+      if (paare === 6) { stern(); blumen(); flo(`Alle Paare gefunden – in ${zuege} Zügen! Wunderbar!`, 'freut', true); weiterKnopf('Neues Memory', memory); }
+    } else { sperre = true; setTimeout(() => { offen.forEach(verdecke); offen = []; sperre = false; }, 1300); }
+  });
+  flo('Dreh immer zwei Karten um. Passen Uhr und Uhrzeit zusammen, darfst du sie behalten.');
+}
+
+// --- Spiel: Zeitrennen ---
+function rennenStart() {
+  $('#bereich').innerHTML = `<p class="aufgabe">Wie viele Uhren schaffst du in 60 Sekunden?</p>
+    <p class="hinweis">Bestes Ergebnis auf dieser Stufe: <b>${rekord()}</b></p>
+    <div class="knoepfe"><button class="knopf" id="los">🏁 Los geht's!</button></div>`;
+  $('#los').onclick = rennen;
+  flo('Ich bin zwar ein Faultier, aber das hier geht schnell! Bereit?');
+}
+const rekordSchluessel = () => `uhrlesen-rekord-${S.stufe}`;
+const rekord = () => { try { return +(localStorage.getItem(rekordSchluessel()) || 0); } catch { return 0; } };
+function rennen() {
+  let punkte = 0, rest = 60;
+  const runde = () => {
+    const t = zufallsZeit(); S.zeit = t; zeichneZeiger();
+    const opts = [t, ...ablenker(t)].sort(() => Math.random() - .5);
+    $('#bereich').innerHTML = `<div class="kopfzeile"><span class="aufgabe">⏱ <span id="rest">${rest}</span> s</span><span class="sterne">✔ ${punkte}</span></div>` + antwortKnoepfe(opts, S.stufe >= 3);
+    document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+      if (+b.dataset.t === t) { punkte++; ton([784], .06); runde(); }
+      else { b.classList.add('falsch'); b.disabled = true; ups(); }
+    });
+  };
+  runde();
+  flo('Schnell, aber genau!');
+  S.uhrTimer = setInterval(() => {
+    rest--; const el = $('#rest'); if (el) el.textContent = rest;
+    if (rest <= 0) {
+      clearInterval(S.uhrTimer);
+      const alt = rekord(), neu = punkte > alt;
+      if (neu) try { localStorage.setItem(rekordSchluessel(), punkte); } catch { /* privat */ }
+      for (let i = 0; i < Math.floor(punkte / 5); i++) stern();
+      $('#bereich').innerHTML = `<p class="aufgabe">Zeit um! Du hast <span class="ziel">${punkte}</span> Uhren richtig gelesen.</p>`;
+      flo(neu ? `Neuer Rekord: ${punkte}! Das schaffe ich in einem ganzen Jahr nicht!` : `${punkte} Uhren! Dein Rekord ist ${alt}. Probier es nochmal!`, 'freut', true);
+      if (neu) blumen();
+      weiterKnopf('Nochmal', rennen);
+    }
+  }, 1000);
+}
+
+// --- Spiel: Tagesablauf ---
+const TAG = [
+  ['⏰', 'Aufstehen', 6 * 60 + 30, '☀️ morgens'], ['🥣', 'Frühstück', 7 * 60, '☀️ morgens'], ['🏫', 'Schule beginnt', 8 * 60, '☀️ morgens'],
+  ['🍎', 'Frühstückspause', 9 * 60 + 30, '☀️ vormittags'], ['🍝', 'Mittagessen', 12 * 60 + 30, '🌤️ mittags'], ['✏️', 'Hausaufgaben', 14 * 60 + 30, '🌤️ nachmittags'],
+  ['⚽', 'Spielen draußen', 16 * 60, '🌤️ nachmittags'], ['🍞', 'Abendessen', 18 * 60, '🌙 abends'], ['🛁', 'Zähne putzen', 19 * 60 + 15, '🌙 abends'], ['😴', 'Schlafen', 19 * 60 + 45, '🌙 abends'],
+];
+function tagesablauf() {
+  const auswahl = [...TAG].sort(() => Math.random() - .5).slice(0, 4).sort((a, b) => a[2] - b[2]);
+  const karten = [...auswahl].sort(() => Math.random() - .5);
+  let gewaehlt = null, fertig = 0;
+  $('#bereich').innerHTML = `<p class="aufgabe">Wann machst du was? Tippe eine Karte an und dann die passende Uhr.</p>
+    <div class="tagesspiel"><div><h3>Was?</h3><div class="karten">${karten.map((k, i) => `<button class="karte" data-k="${i}"><span class="emoji">${k[0]}</span>${k[1]}</button>`).join('')}</div></div>
+    <div><h3>Wann?</h3><div class="miniuhren">${auswahl.map((k, i) => `<button class="mini" data-u="${i}">${miniUhr(k[2] % 720)}<span>${k[3]}<br><span class="zuord" id="zu${i}"></span></span></button>`).join('')}</div></div></div>`;
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-k]').forEach(x => x.classList.remove('gewaehlt')); b.classList.add('gewaehlt'); gewaehlt = karten[+b.dataset.k]; gewaehlt.btn = b; klick(); });
+  document.querySelectorAll('[data-u]').forEach(b => b.onclick = () => {
+    if (!gewaehlt) { flo('Tippe zuerst eine Karte links an.'); return; }
+    const k = auswahl[+b.dataset.u];
+    if (k === gewaehlt) {
+      b.classList.add('fertig'); gewaehlt.btn.classList.add('fertig'); document.getElementById('zu' + b.dataset.u).textContent = k[0];
+      jubel(); flo(`${k[1]} um ${inWorten(k[2] % 720)}. ${zufall(LOB)}`, 'freut'); gewaehlt = null; fertig++;
+      if (fertig === 4) { stern(); blumen(); flo('Dein ganzer Tag ist geordnet! Ich gehe jetzt ein Nickerchen machen …', 'freut', true); weiterKnopf('Neuer Tag', tagesablauf); }
+    } else { b.classList.add('falsch'); setTimeout(() => b.classList.remove('falsch'), 450); ups(); flo('Passt die Uhrzeit dazu? Lies die Uhr und überlege, wann du das machst.', 'traurig'); }
+  });
+  flo('Schau dir die Uhren an: Was machst du um diese Zeit?');
+}
+
+// --- Kalender ---
+function kalenderModus() {
+  $('#bereich').innerHTML = `<p class="hinweis">Tippe auf der Tafel den richtigen <b>Wochentag</b>, das <b>Datum</b>, den <b>Monat</b> und die <b>Jahreszeit</b> an. Dann drück auf „Prüfen“.</p>
+    <div class="knoepfe"><button class="knopf" id="kpruefen">✔ Prüfen</button><button class="knopf zweit" id="kzeigen">💡 Lösung zeigen</button></div>`;
+  flo('Welcher Tag ist heute? Stell die Tafel ein!');
+  $('#kpruefen').onclick = () => {
+    const h = heute(); const fehler = [];
+    if (S.wt !== h.wt) fehler.push(['wt', 'Wochentag']);
+    if (S.tag !== h.tag) fehler.push(['tag', 'Datum']);
+    if (S.monat !== h.monat) fehler.push(['mo', 'Monat']);
+    if (!h.jzErlaubt.includes(S.jz)) fehler.push(['jz', 'Jahreszeit']);
+    if (!fehler.length) { jubel(); stern(); blumen(); flo('Alles richtig! ' + heuteSatz({ ...h, jz: S.jz }), 'freut', true); }
+    else {
+      ups();
+      fehler.forEach(([a]) => { const el = document.querySelector(`.gewaehlt[data-${a}]`); if (el) el.classList.add('falsch'); });
+      flo('Schau noch einmal: ' + fehler.map(f => f[1]).join(', ') + '.', 'traurig');
+    }
+  };
+  $('#kzeigen').onclick = () => { const h = heute(); Object.assign(S, { tag: h.tag, wt: h.wt, monat: h.monat, jz: h.jz }); kalender(); flo(heuteSatz(h), '', true); };
+}
+
+// ---------- Passwortschutz ----------
+// Im Code steht nur die Prüfsumme des Passworts, nicht das Passwort selbst.
+const PASSWORT_HASH = '18f5871ee1dda1ba7ecd932ca7c60c2e3c1ba4d16c8f55e951d7f4fe790677e1';
+async function sha256(text) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function freigeschaltet() { try { return localStorage.getItem('uhrlesen-zugang') === PASSWORT_HASH; } catch { return false; } }
+if (freigeschaltet()) $('#sperre').hidden = true; else setTimeout(() => $('#passwort').focus(), 100);
+$('#sperreForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const h = await sha256($('#passwort').value.trim().toLowerCase());
+  if (h === PASSWORT_HASH) {
+    try { localStorage.setItem('uhrlesen-zugang', h); } catch { /* privat */ }
+    $('#sperre').hidden = true; jubel();
+  } else {
+    $('#sperreFehler').textContent = 'Das Passwort stimmt leider nicht.'; ups(); $('#passwort').select();
+  }
+});
+
+// ---------- Start ----------
+baueUhr(); baueKalender();
+Object.assign(S, { tag: 1, wt: 6, monat: 11, jz: 3 }); // wie auf der Holztafel – Kinder stellen selbst ein
+kalender();
+$('#sterne').textContent = `⭐ ${S.sterne}`;
+start();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Ich lerne, die Uhr zu lesen.",
+  "short_name": "Uhr lesen",
+  "description": "Uhr lesen lernen mit Faultier Flo: Quizze, Spiele und Kalender.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6e6c8",
+  "theme_color": "#f6e6c8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
